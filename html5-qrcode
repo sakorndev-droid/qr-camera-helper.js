@@ -1,0 +1,56 @@
+// qr-camera-helper.js (ไฟล์นี้ฝากไว้บน GitHub ของคุณ)
+
+/**
+ * ฟังก์ชันสำหรับเริ่มต้นระบบสแกน QR Code และเปิดกล้อง
+ * @param {Html5Qrcode} html5QrCodeInstance - ตัวแปร Instance ของ Html5Qrcode
+ * @param {Function} onScanSuccessCallback - ฟังก์ชันที่จะทำงานเมื่อสแกนสำเร็จ และส่งข้อความกลับมา
+ * @returns {Promise<boolean>} คืนค่าสถานะว่ากล้องทำงานสำเร็จหรือไม่
+ */
+async function startQrScannerCamera(html5QrCodeInstance, onScanSuccessCallback) {
+  if (!html5QrCodeInstance) {
+    console.error("ไม่พบ Html5Qrcode Instance");
+    return false;
+  }
+
+  try {
+    const devices = await Html5Qrcode.getCameras();
+    if (devices && devices.length > 0) {
+      await html5QrCodeInstance.start(
+        { facingMode: "environment" }, // บังคับใช้กล้องหลังสำหรับมือถือ
+        { 
+          fps: 10,       // ความเร็วในการจับภาพ (เฟรมต่อวินาที)
+          qrbox: 250     // ขนาดของกรอบสแกนสี่เหลี่ยม (พิกเซล)
+        },
+        (decodedText) => {
+          // ส่งข้อความที่สแกนได้กลับไปประมวลผลที่โค้ดหลัก
+          onScanSuccessCallback(decodedText.trim());
+        }
+      );
+      console.log("เปิดกล้องสแกน QR สำเร็จ (สคริปต์จาก GitHub)");
+      return true;
+    } else {
+      alert("ไม่พบอุปกรณ์กล้องบนระบบของคุณ");
+      return false;
+    }
+  } catch (err) {
+    console.error("เกิดข้อผิดพลาดในการเปิดกล้องผ่าน GitHub Script: ", err);
+    return false;
+  }
+}
+
+/**
+ * ฟังก์ชันสำหรับหยุดการทำงานของกล้อง
+ * @param {Html5Qrcode} html5QrCodeInstance - ตัวแปร Instance ของ Html5Qrcode
+ * @returns {Promise<boolean>} คืนค่าสถานะว่าปิดกล้องสำเร็จหรือไม่
+ */
+async function stopQrScannerCamera(html5QrCodeInstance) {
+  if (!html5QrCodeInstance) return false;
+  try {
+    await html5QrCodeInstance.stop();
+    console.log("ปิดกล้องสแกน QR สำเร็จ");
+    return true;
+  } catch (err) {
+    console.error("ไม่สามารถปิดกล้องได้: ", err);
+    return false;
+  }
+}
